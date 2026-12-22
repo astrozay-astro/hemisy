@@ -1311,6 +1311,11 @@
       baslik: 'Hesabınız',
       metin: 'Üyelik çok yakında: üye olarak haritalarınızı saklayabilecek ve raporlarınıza dilediğiniz zaman ulaşabileceksiniz.',
     },
+    // Deneme süresince (kilitAcik) profil penceresi Pro'nun açık olduğunu söyler
+    profilDeneme: {
+      baslik: 'Pro deneme açık',
+      metin: 'Şu an bütün Pro özellikler herkese açık: eş potansiyelini istediğiniz kadar kişi için yapabilir, tanışma yerini, evlilik potansiyelini ve evlilik dönemlerini görebilir, sınırsız soru gönderebilirsiniz. Üyelik sistemi kurulduğunda haritalarınız da hesabınızda saklanacak.',
+    },
   };
 
   const DILLER = [
@@ -1405,7 +1410,7 @@
     else if (hedef.hasAttribute('data-kilit')) perdeAc(hedef, 'rapor');
     else if (hedef.hasAttribute('data-pro')) perdeAc(hedef, 'pro');
     else if (hedef.hasAttribute('data-dil')) perdeAc(hedef, 'dil');
-    else if (hedef.hasAttribute('data-profil')) perdeAc(hedef, 'profil');
+    else if (hedef.hasAttribute('data-profil')) perdeAc(hedef, durum.kilitAcik ? 'profilDeneme' : 'profil');
     else if (hedef.hasAttribute('data-kapat')) perdeKapat();
     else if (hedef.dataset.kaydir) {
       olay.preventDefault();

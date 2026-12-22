@@ -23,7 +23,8 @@ ctx.window = ctx;
 ctx.globalThis = ctx;
 vm.createContext(ctx);
 const html = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8');
-for (const [, dosya] of html.matchAll(/<script src="([^"]+)"/g)) {
+// Adreslerdeki önbellek eki (?v=…) dosya adından ayrılır
+for (const [, dosya] of html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"/g)) {
   if (dosya.includes('app.js') || dosya.includes('sehirler') || dosya.includes('konum.js')) continue;
   vm.runInContext(fs.readFileSync(path.join(KOK, dosya), 'utf8'), ctx, { filename: dosya });
 }
