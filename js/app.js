@@ -231,22 +231,34 @@
     return fark === 0 ? 'Bugün' : fark === 1 ? 'Yarın' : `${p.gun} ${S.BURC_AYLAR[p.ay]}`;
   }
 
+  // "Bugün Ay nerede?": Ay'ın şu anki burcuna göre Tuğçenur Özay'ın metni (js/veri/ay-burclarda.js).
+  // Ay gün içinde burç değiştiriyorsa saati ve sonraki burç da yazılır.
+  const AY_BURCLARDA = window.ASTROSHIP_AY_BURCLARDA;
+  // Gün içinde en uzun süre geçerli olan burç: geçiş öğleden önceyse yeni burç
+  const gununBurcu = (g) => (g.gecis && G.trParcalar(g.gecis.tarih).saat < 12 ? g.gecis.burc : g.burc);
+
   function bugunAyKarti() {
     const d = G.ayDurumu(new Date());
     const B = S.BURCLAR;
+    const m = AY_BURCLARDA[d.burc];
     const gecis = d.sonrakiGecis;
     return `
       <article class="bugun-ay yuzey">
         <div class="bugun-ay-ust">
           ${G.ayIkonu(d.faz, 64, 'ay-ikonu buyuk')}
           <div>
-            <p class="etiket">Bugün gökyüzü</p>
-            <h2>Ay ${B[d.burc].de}</h2>
-            <p class="bugun-ay-evre">${d.evreAdi} · %${d.aydinlik} aydınlık</p>
+            <p class="etiket">Bugün Ay nerede?</p>
+            <h2>${m.baslik}</h2>
+            <p class="bugun-ay-alt">${m.alt}</p>
           </div>
         </div>
-        ${gecis ? `<p class="bugun-ay-gecis">${gunAdi(gecis.tarih)} saat ${G.saatYaz(gecis.tarih)} itibarıyla ${B[gecis.burc].de}</p>` : ''}
-        <p class="bugun-ay-not">Ay ${B[d.burc].de}: ${BM.ayBurcNotu[d.burc]}</p>
+        <p class="bugun-ay-evre">${d.evreAdi} · %${d.aydinlik} aydınlık${gecis ? ` · ${gunAdi(gecis.tarih)} saat ${G.saatYaz(gecis.tarih)} itibarıyla Ay ${B[gecis.burc].ad} burcuna geçiyor` : ''}</p>
+        <div class="bugun-ay-metin">${m.metin.map((p) => `<p>${p}</p>`).join('')}</div>
+        <dl class="bugun-ay-kutular">
+          <div class="degerlendir"><dt>Bugünü değerlendirmek için</dt><dd>${m.degerlendir}</dd></div>
+          <div class="dikkat"><dt>Dikkat</dt><dd>${m.dikkat}</dd></div>
+        </dl>
+        <a class="bugun-ay-baglanti" href="ay/index.html">Ay takvimi ve bu ayın evreleri →</a>
       </article>`;
   }
 
@@ -269,7 +281,8 @@
       const parcalar = [`Ay ${B[secili.burc].de}`];
       if (secili.gecis) parcalar.push(`saat ${G.saatYaz(secili.gecis.tarih)} itibarıyla ${B[secili.gecis.burc].de}`);
       const olay = secili.olay ? ` · ${EVRE_OLAYLARI[secili.olay.tur]}, ${G.saatYaz(secili.olay.tarih)}` : '';
-      detay = `<p class="takvim-detay"><b>${secili.gun} ${S.BURC_AYLAR[ay]}</b> ${parcalar.join(', ')}${olay}</p>`;
+      detay = `<p class="takvim-detay"><b>${secili.gun} ${S.BURC_AYLAR[ay]}</b> ${parcalar.join(', ')}${olay}</p>
+        <p class="takvim-oneri"><span>Değerlendirmek için</span> ${AY_BURCLARDA[gununBurcu(secili)].degerlendir}</p>`;
     }
     return `
       <article class="ay-takvimi yuzey">

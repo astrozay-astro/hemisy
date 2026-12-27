@@ -5,6 +5,7 @@
 // Üretilenler:
 //   burc/index.html                       12 burcun listesi
 //   burc/<burç>/<gunluk|haftalik|aylik>/index.html
+//   ay/index.html                         Bugün Ay hangi burçta? (Tuğçenur Özay'ın Ay metinleri ve ayın takvimi)
 //   sitemap.xml, robots.txt
 // Yorumlar sitenin kendi motoruyla (js/motor, js/yorum) hesaplanır: index.html'deki betikler Node içinde yüklenir.
 'use strict';
@@ -155,6 +156,73 @@ function burclarSayfasi(gunluk) {
   return sayfa({ onEk, baslik: 'Burç Yorumları: Günlük, Haftalık ve Aylık | hēmisy', aciklama: 'Tuğçenur Özay imzasıyla, gerçek gökyüzü hareketlerine dayanan günlük, haftalık ve aylık burç yorumları.', adres: '/burc/', govde });
 }
 
+// ---------- Bugün Ay hangi burçta? ----------
+// Gün içinde Ay burç değiştiriyorsa iki burcun metni de saatiyle gösterilir. Altında ayın bütün günleri.
+const AYB = ctx.ASTROSHIP_AY_BURCLARDA;
+const EVRE_OLAYLARI = ['Yeniay', 'İlk dördün', 'Dolunay', 'Son dördün'];
+
+function ayMetni(burc, ust) {
+  const m = AYB[burc];
+  return `
+      <article class="burc-yorum yuzey ay-burc">
+        ${ust ? `<p class="etiket">${kac(ust)}</p>` : ''}
+        <h2>${kac(m.baslik)}</h2>
+        <p class="bugun-ay-alt">${kac(m.alt)}</p>
+        <div class="yorum">${m.metin.map((x) => `<p>${kac(x)}</p>`).join('')}</div>
+        <dl class="bugun-ay-kutular">
+          <div class="degerlendir"><dt>Bugünü değerlendirmek için</dt><dd>${kac(m.degerlendir)}</dd></div>
+          <div class="dikkat"><dt>Dikkat</dt><dd>${kac(m.dikkat)}</dd></div>
+        </dl>
+      </article>`;
+}
+
+// Geçiş öğleden önceyse günün büyük bölümünü kapsayan yeni burcun metni önce gelir
+function ayMetinleri(gun) {
+  if (!gun.gecis) return ayMetni(gun.burc, '');
+  const saat = G.saatYaz(gun.gecis.tarih);
+  const once = ayMetni(gun.burc, `Gün başında · saat ${saat} öncesi`);
+  const sonra = ayMetni(gun.gecis.burc, `Saat ${saat} itibarıyla`);
+  return G.trParcalar(gun.gecis.tarih).saat < 12 ? sonra + once : once + sonra;
+}
+
+function aySayfasi() {
+  const onEk = '../';
+  const p = G.trParcalar(tarih);
+  const takvim = G.ayTakvimi(p.yil, p.ay);
+  const gun = takvim.gunler[p.gun - 1];
+  const AYLAR = S.BURC_AYLAR;
+  const tarihMetni = `${p.gun} ${AYLAR[p.ay]} ${p.yil}, ${S.BURC_GUNLER[p.haftaGunu]}`;
+  const evre = G.EVRE_ADLARI[Math.floor((((gun.faz + 22.5) % 360) + 360) % 360 / 45) % 8];
+  const ozet = gun.gecis
+    ? `Ay bugün ${B[gun.burc].de}, saat ${G.saatYaz(gun.gecis.tarih)} itibarıyla ${B[gun.gecis.burc].de}.`
+    : `Ay bugün gün boyu ${B[gun.burc].de}.`;
+  const satirlar = takvim.gunler.map((g) => {
+    const gecis = g.gecis ? `, ${G.saatYaz(g.gecis.tarih)} itibarıyla ${B[g.gecis.burc].de}` : '';
+    const olay = g.olay ? ` · <b>${EVRE_OLAYLARI[g.olay.tur]}</b> ${G.saatYaz(g.olay.tarih)}` : '';
+    return `<li${g.gun === p.gun ? ' class="bugun"' : ''}><time>${g.gun} ${AYLAR[p.ay]}</time>${G.ayIkonu(g.faz, 18)}<span>${B[g.burc].glif ? glif(B[g.burc].glif) : ''} Ay ${B[g.burc].de}${gecis}${olay}</span></li>`;
+  }).join('\n            ');
+  const govde = `
+      <a class="geri" href="${onEk}index.html">← Ana sayfa</a>
+      <header class="gece sonuc-bas burc-bas">
+        <span class="burc-bas-glif" aria-hidden="true">${G.ayIkonu(gun.faz, 88, 'ay-ikonu buyuk')}</span>
+        <p class="etiket">Bugün Ay nerede?</p>
+        <h1>Bugün Ay hangi burçta?</h1>
+        <p class="cift-bilgi">${kac(tarihMetni)} · ${kac(evre)}</p>
+      </header>
+      <p class="uyari">${kac(ozet)}</p>
+      ${ayMetinleri(gun)}
+      <section class="onemli-gunler yuzey ay-listesi">
+        <h2>Ay takvimi · ${AYLAR[p.ay]} ${p.yil}</h2>
+        <ol>
+            ${satirlar}
+        </ol>
+      </section>
+      <nav class="burc-secimi" aria-label="Burç yorumları">${B.map((b, i) => `<a href="${onEk}burc/${S.BURC_SLUG[i]}/gunluk/index.html" aria-label="${b.ad} günlük yorum">${glif(b.glif)}<span>${b.ad}</span></a>`).join('')}</nav>${yonlendirme(onEk)}`;
+  const m = AYB[gun.burc];
+  const aciklama = `${tarihMetni}: ${ozet} ${m.metin[0]}`.slice(0, 158).replace(/\s+\S*$/, '') + '…';
+  return sayfa({ onEk, baslik: `Bugün Ay Hangi Burçta? · ${p.gun} ${AYLAR[p.ay]} ${p.yil} | hēmisy`, aciklama, adres: '/ay/', govde });
+}
+
 // ---------- Üret ----------
 const yaz = (goreli, icerik) => {
   const tam = path.join(KOK, goreli);
@@ -175,6 +243,8 @@ for (const donem of DONEMLER) {
   }
 }
 yaz('burc/index.html', burclarSayfasi(gunlukler));
+yaz('ay/index.html', aySayfasi());
+adresler.splice(1, 0, '/ay/');
 
 const p = G.trParcalar(tarih);
 const bugun = `${p.yil}-${String(p.ay + 1).padStart(2, '0')}-${String(p.gun).padStart(2, '0')}`;
@@ -185,4 +255,4 @@ ${adresler.map((a) => `  <url><loc>${SITE}${a}</loc><lastmod>${bugun}</lastmod><
 `);
 yaz('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
-console.log(`${bugun}: ${adresler.length - 2} burç sayfası, burç listesi, sitemap.xml ve robots.txt üretildi (${((Date.now() - baslangic) / 1000).toFixed(1)} sn).`);
+console.log(`${bugun}: ${adresler.length - 3} burç sayfası, burç listesi, Ay sayfası, sitemap.xml ve robots.txt üretildi (${((Date.now() - baslangic) / 1000).toFixed(1)} sn).`);

@@ -736,3 +736,25 @@ details.acilir > *:not(summary) { margin-top: 0.6rem; }
   .burc-yonlendirme { grid-template-columns: 1fr 1fr; }
   .burc-secimi { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
+
+/* Bugün Ay nerede? (Tuğçenur Özay'ın Ay metinleri) */
+.bugun-ay-alt { font-size: var(--boy-xs); letter-spacing: 0.06em; color: var(--vurgu); margin-top: 0.15rem; }
+.bugun-ay-evre { padding-top: 0.7rem; border-top: 1px solid var(--cizgi); }
+.bugun-ay-metin { display: grid; gap: 0.8rem; font-size: 1.02rem; line-height: 1.8; color: #3a3664; }
+.bugun-ay-kutular { margin: 0; display: grid; gap: 0.6rem; }
+.bugun-ay-kutular > div { padding: 0.85rem 1rem; border-radius: 16px; }
+.bugun-ay-kutular dt { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.25rem; }
+.bugun-ay-kutular dd { margin: 0; font-size: var(--boy-s); line-height: 1.55; color: var(--murekkep); }
+.bugun-ay-kutular .degerlendir { background: var(--uyumlu-acik); }
+.bugun-ay-kutular .degerlendir dt { color: var(--uyumlu); }
+.bugun-ay-kutular .dikkat { background: var(--gergin-acik); }
+.bugun-ay-kutular .dikkat dt { color: var(--gergin); }
+.bugun-ay-baglanti { font-size: var(--boy-s); color: var(--vurgu); text-decoration: none; justify-self: start; }
+.takvim-oneri { font-size: var(--boy-s); line-height: 1.5; text-align: center; color: var(--murekkep); margin-top: -0.3rem; }
+.takvim-oneri span { color: var(--uyumlu); font-weight: 500; margin-right: 0.25rem; }
+.ay-burc { display: grid; gap: 0.6rem; }
+.ay-burc h2 { font-size: 1.9rem; font-weight: 400; color: var(--murekkep-2); margin: 0; }
+.ay-listesi li { grid-template-columns: 6.5rem 18px 1fr; align-items: center; gap: 0.6rem; }
+.ay-listesi li.bugun { background: var(--vurgu-acik); border-radius: 12px; padding: 0.5rem; border-top-color: transparent; }
+.ay-listesi li b { font-weight: 500; color: var(--vurgu-2); }
+.burc-bas-glif .ay-ikonu { opacity: 0.9; }

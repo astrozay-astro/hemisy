@@ -222,21 +222,6 @@ window.ASTROSHIP_BURC_METINLERI = {
     aciAdlari: { kavusum: 'kavuşuyor', altmislik: 'altmışlık açıda', kare: 'kare açıda', ucgen: 'üçgen açıda', karsit: 'karşıt' },
   },
 
-  // Ana sayfa: Ay o burçtayken neye uygun
-  ayBurcNotu: [
-    'enerji yüksek. Yeni işlere başlamak, spor ve cesaret isteyen adımlar için uygun.',
-    'alışveriş, güzellik, keyifli yemekler ve maddi kararlar için uygun.',
-    'yazışmalar, görüşmeler, kısa yolculuklar ve yeni bilgiler için uygun.',
-    'ev, aile, yemek ve duygusal bağlar için uygun.',
-    'eğlence, flört, yaratıcılık ve kendinizi göstermek için uygun.',
-    'düzen, temizlik, sağlık kontrolleri ve detaylı işler için uygun.',
-    'buluşmalar, anlaşmalar, estetik ve ilişkiler için uygun.',
-    'derin konuşmalar, araştırma, finansal işler ve arınma için uygun.',
-    'yolculuk, eğitim, yeni fikirler ve keşifler için uygun.',
-    'kariyer adımları, planlama ve resmî işler için uygun.',
-    'arkadaşlar, gruplar, yenilikler ve sürprizler için uygun.',
-    'dinlenme, sanat, sezgi ve ruhsal çalışmalar için uygun.',
-  ],
 
   // Güneş burçlarının yaklaşık tarih aralıkları (yıla göre bir gün kayabilir)
   burcTarihleri: ['21 Mart – 19 Nisan', '20 Nisan – 20 Mayıs', '21 Mayıs – 20 Haziran', '21 Haziran – 22 Temmuz', '23 Temmuz – 22 Ağustos', '23 Ağustos – 22 Eylül', '23 Eylül – 22 Ekim', '23 Ekim – 21 Kasım', '22 Kasım – 21 Aralık', '22 Aralık – 19 Ocak', '20 Ocak – 18 Şubat', '19 Şubat – 20 Mart'],
